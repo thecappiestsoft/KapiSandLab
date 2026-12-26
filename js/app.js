@@ -119,13 +119,13 @@ const judge = () => {
 /* ---- wynik zadania ---- */
 const starRow = KS.starRow = (n, cls) => h('span', { class: 'stars ' + (cls || ''), role: 'img', 'aria-label': `${n}/3 ★` }, [0, 1, 2].map(i => h('i', { class: i < n ? 'on' : '' }, '★')));
 const win = n => {
-  const lv = A.level; A.over = 'won'; cur.down = false; const i = KS.LEVELS.indexOf(lv), next = i >= 0 ? KS.LEVELS[i + 1] : null, best = store.stars[lv.id] || 0;
+  const lv = A.level, cls = KS.room.playing; A.over = 'won'; KS.room.won(n, A.spent); cur.down = false; const i = KS.LEVELS.indexOf(lv), next = i >= 0 ? KS.LEVELS[i + 1] : null, best = store.stars[lv.id] || 0;
   if (!lv.custom) { store.stars[lv.id] = Math.max(best, n); persist(); } snd.win(); for (let k = 0; k < 3; k++) if (k < n) setTimeout(() => { if (A.over !== 'won' || A.level !== lv) return; snd.star(k); R.spark(60 + k * 20, 30, '#ffd75e', 18); }, 420 + k * 240);
   const box = $('result'); box.hidden = false; box.className = 'result win'; box.replaceChildren(...[
     starRow(n, 'big'), h('h2', { tabindex: -1 }, L(n === 3 ? 'Perfekcyjnie!|Perfect!' : 'Udało się!|You did it!')),
     !lv.quiz && n < 3 && h('p', { class: 'small' }, L('Zużyte piksele|Pixels used') + `: ${fmt(A.spent)}. ` + L('Trzy gwiazdki do|Three stars up to') + ` ${fmt(lv.budget[2])}.`),
     lv.lesson && h('p', null, h('b', null, L('Co się stało? |What happened? ')), L(lv.lesson)),
-    h('div', { class: 'row' }, next && h('button', { class: 'btn main', onclick: () => KS.playLevel(next) }, L('Dalej: |Next: ') + L(next.title)), h('button', { class: 'btn', onclick: restart }, L('Jeszcze raz|Play again')), h('button', { class: 'btn ghost', onclick: () => KS.show('levels') }, L('Lista zadań|All challenges')))].filter(Boolean));
+    h('div', { class: 'row' }, cls && h('p', null, L('Wynik jest na wspólnym ekranie. Możesz spróbować innego pomysłu.|Your result is on the shared screen. You can try another idea.')), next && !cls && h('button', { class: 'btn main', onclick: () => KS.playLevel(next) }, L('Dalej: |Next: ') + L(next.title)), h('button', { class: 'btn', onclick: restart }, L('Jeszcze raz|Play again')), !cls && h('button', { class: 'btn ghost', onclick: () => KS.show('levels') }, L('Lista zadań|All challenges')))].filter(Boolean));
   box.querySelector('h2').focus({ preventScroll: true }); ledgeState(); sideTick();
 };
 const lose = () => {
@@ -149,8 +149,8 @@ const discover = (o, i) => {
 
 /* ---- panele ---- */
 const nav = () => {
-  const tabs = [['lab', 'Piaskownica|Sandbox'], ['levels', 'Zadania|Challenges'], ['book', 'Zeszyt|Notebook'], ['rules', 'Reguły|Rules']];
-  $('nav').replaceChildren(...tabs.map(([v, n]) => h('button', { 'data-v': v, onclick: () => { snd.click(); if (v === 'lab') KS.toSandbox(); else KS.show(v); } }, L(n), v === 'book' || v === 'levels' ? h('small', { class: 'cnt' }) : null))); navState();
+  const tabs = [['lab', 'Piaskownica|Sandbox'], ['levels', 'Zadania|Challenges'], ['book', 'Zeszyt|Notebook'], ['rules', 'Reguły|Rules'], ['klasa', 'Klasa|Class']];
+  $('nav').replaceChildren(...tabs.map(([v, n]) => h('button', { 'data-v': v, onclick: () => { snd.click(); if (v === 'lab') KS.toSandbox(); else KS.show(v); } }, L(n), v === 'book' || v === 'levels' || v === 'klasa' ? h('small', { class: 'cnt' }) : null))); navState();
   $('topTools').replaceChildren(
     h('button', { class: 'tb', id: 'snd', title: L('Dźwięk (M)|Sound (M)'), 'aria-label': L('Dźwięk|Sound'), 'aria-pressed': store.sound, onclick: toggleSound }, icon(store.sound ? 'sound' : 'mute')),
     h('button', { class: 'tb', title: L('Zgaś lub zapal światło|Turn the light on or off'), 'aria-label': L('Motyw jasny lub ciemny|Light or dark theme'), onclick: () => { store.theme = document.documentElement.dataset.theme === 'night' ? 'day' : 'night'; persist(); theme(); snd.click(); } }, icon('light')),
@@ -158,11 +158,11 @@ const nav = () => {
     h('button', { class: 'tb', title: L('Pomoc (H)|Help (H)'), 'aria-label': L('Pomoc|Help'), onclick: () => KS.help() }, icon('help')));
 };
 const navState = () => {
-  document.querySelectorAll('#nav button').forEach(b => { const v = b.dataset.v, on = v === (A.view === 'lab' && A.level ? 'levels' : A.view); b.setAttribute('aria-current', on ? 'page' : 'false'); const c = b.querySelector('.cnt'); if (c) c.textContent = v === 'book' ? `${known().filter(k => store.seen[k]).length}/${known().length}` : `${Object.entries(store.stars).filter(([k]) => KS.LEVELS.some(l => l.id === k)).reduce((a, [, n]) => a + n, 0)}★`; });
+  document.querySelectorAll('#nav button').forEach(b => { const v = b.dataset.v, on = v === (A.view === 'lab' && A.level ? 'levels' : A.view); b.setAttribute('aria-current', on ? 'page' : 'false'); const c = b.querySelector('.cnt'); if (c) c.textContent = v === 'klasa' ? (KS.room.host ? KS.room.host.displayCode : '') : v === 'book' ? `${known().filter(k => store.seen[k]).length}/${known().length}` : `${Object.entries(store.stars).filter(([k]) => KS.LEVELS.some(l => l.id === k)).reduce((a, [, n]) => a + n, 0)}★`; });
 };
 const toggleSound = () => { store.sound = snd.on = !store.sound; persist(); nav(); snd.click(); };
 const theme = () => { document.documentElement.dataset.theme = store.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'); KS.logo($('logo')); };
-const lang = KS.setLang = () => { KS.lang = store.lang; document.documentElement.lang = KS.lang; document.title = L('CappySandLab – piaskownica pikseli z chemią i fizyką|CappySandLab – a pixel sandbox with chemistry and physics'); $('view').setAttribute('aria-label', L('Tablica do malowania substancjami|Board for painting with substances')); $('footNote').textContent = L('Model uproszczony, nie instrukcja doświadczeń.|A simplified model, not instructions for experiments.'); nav(); drawAll(); if (A.view !== 'lab') KS.show(A.view); };
+const lang = KS.setLang = () => { KS.lang = store.lang; document.documentElement.lang = KS.lang; document.title = L('CappySandLab – piaskownica pikseli z chemią i fizyką|CappySandLab – a pixel sandbox with chemistry and physics'); $('view').setAttribute('aria-label', L('Tablica do malowania substancjami|Board for painting with substances')); $('footNote').textContent = L('Model uproszczony, nie instrukcja doświadczeń.|A simplified model, not instructions for experiments.'); nav(); drawAll(); if (A.view !== 'lab') KS.show(A.view); KS.room.lang(); };
 
 /* półka ze słoikami */
 const jar = s => h('button', { class: 'jar ' + s.state, 'data-s': s.id, 'aria-pressed': A.sub === s.id && A.tool === 'brush', title: L(s.name) + (s.info ? '. ' + L(s.info) : ''), onclick: () => { A.sub = s.id; A.tool = 'brush'; snd.jar(); shelfState(); ledgeState(); mates(); } },
@@ -267,7 +267,7 @@ const csv = () => { const s = A.sim.subs, q = v => `"${String(v).replace(/"/g, '
 
 const drawAll = KS.drawAll = () => { if (!A.sim) return; shelf(); ledge(); side(); navState(); };
 KS.show = v => {
-  A.view = v; const lab = v === 'lab'; $('lab').hidden = !lab; $('page').hidden = lab; document.body.classList.toggle('in-level', lab && !!A.level); cur.down = false;
+  KS.room.leavePage(); A.view = v; const lab = v === 'lab'; $('lab').hidden = !lab; $('page').hidden = lab; document.body.classList.toggle('in-level', lab && !!A.level); cur.down = false;
   if (lab) drawAll(); else { KS.pages[v]($('page')); navState(); } window.scrollTo(0, 0);
 };
 
@@ -291,6 +291,6 @@ KS.start = async () => {
   if (!await fromHash()) { try { const s = localStorage.getItem('kapisandlab-world'); if (s && store.hello) KS.loadWorld(IO.clean(JSON.parse(s))); } catch (e) { /* stary albo uszkodzony zapis: zostaje Dolina */ } }
   window.addEventListener('hashchange', fromHash);
   window.addEventListener('pagehide', () => { const b = A.level ? A.box : A; if (b && b.sim) try { localStorage.setItem('kapisandlab-world', JSON.stringify(IO.pack(b.sim, b.capy))); } catch (e) { /* brak miejsca */ } });
-  requestAnimationFrame(t => { lastT = t; frame(t); });
+  requestAnimationFrame(t => { lastT = t; frame(t); }); KS.room.boot();
 };
 })();

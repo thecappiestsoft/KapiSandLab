@@ -26,6 +26,12 @@ Reguła z zaznaczonym „Ukryj przed uczniami” zamienia zadanie w zagadkę: uc
 
 To model uproszczony, nie instrukcja doświadczeń. Piksele nie mają prawdziwej masy ani ciśnienia, a reakcje biegną szybciej niż w rzeczywistości.
 
+## Cała klasa z telefonami (dodatek)
+
+W zakładce **Klasa** otwórz pokój, pokaż kod QR i wybierz jedno z 29 zadań. Każdy telefon dostaje własną tablicę. Wspólny ekran pokazuje, ile osób ma rozwiązanie i na ile gwiazdek, bez nazwisk i bez rankingu. Przycisk **Zakończ i omów** odsłania wyjaśnienie oraz do sześciu różnych rozwiązań. Własne zadanie wyślesz z zakładki **Reguły → Zadanie dla klasy**.
+
+Pokój wymaga internetu, ale nie kont ani nazwisk: pseudonimy są losowane. Po odświeżeniu strony wspólny ekran i telefony wracają do pokoju. Bez pokoju gra działa jak dotąd, także bez sieci. Kod: `js/room.js`, `css/room.css` i `js/kapi-room.js` (kopia modułu CappyRoom, nie zmieniać tutaj). Testy: `node tools/room-test.js` (potrzebny Chrome lub Edge).
+
 ## Klawisze
 
 | Klawisz | Działanie |

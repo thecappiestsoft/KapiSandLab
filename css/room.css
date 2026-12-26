@@ -1,0 +1,31 @@
+/* Zadanie dla klasy: strona wspólnego ekranu i układ telefonu ucznia */
+.kr{--kr-bg:var(--paper);--kr-fg:var(--ink);--kr-accent:var(--lamp);--kr-accent-fg:#fff;--kr-muted:var(--mute);--kr-error:var(--red);--kr-line:var(--line);--kr-radius:10px;--kr-font:400 1rem/1.5 "Segoe UI",system-ui,Roboto,sans-serif}
+:root[data-theme=night] .kr{--kr-accent:var(--yel);--kr-accent-fg:#14312c}
+.klasa{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}.klasa .col{display:grid;gap:14px}.klasa .btn,.ph .btn,.is-guest .btn{min-height:44px}
+.klasa summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline}
+.klasa h2{font-size:27px}.klasa .lead{font-size:18px}.big{font-size:20px;margin:10px 0}.big>b{font-size:44px;font-variant-numeric:tabular-nums}.lesson{font-size:18px;margin:14px 0}
+.pick{display:grid;gap:10px}.pick select{min-height:44px;font-weight:600}.pickPrev{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;align-items:start;font-size:17px}.pickPrev canvas,.klasa figure canvas{width:100%;height:auto;border:5px solid var(--wood);border-radius:5px;display:block}
+.klasa figure{margin:0;font-variant-numeric:tabular-nums;font-weight:600}.klasa h3{margin:12px 0 8px}.rmsg{color:var(--red);font-weight:700}.rmsg:empty{display:none}
+.tally{list-style:none;display:grid;gap:8px;margin:12px 0}.tally li{display:grid;grid-template-columns:minmax(88px,190px) minmax(0,1fr) 36px;gap:10px;align-items:center;font-weight:600}.tally i{height:18px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.tally u{display:block;height:100%;background:var(--star);transition:width .4s}.tally .s2{opacity:.75}.tally .s1{opacity:.5}.tally .s0{background:var(--mute)}.tally b{text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
+#roomBar{display:none}
+@media (max-width:820px){.klasa,.pickPrev{grid-template-columns:minmax(0,1fr)}.has-room .nav .cnt{display:none}}
+@media (max-width:480px){.nav{gap:0}.nav button{padding:8px 2px;font-size:13px}.nav .cnt{display:none}}
+
+.is-guest .nav,.is-guest .top,.is-guest .foot,.is-guest .goal>.linkb,.is-guest .goal>h2,.is-guest .chartc,.is-guest .files{display:none}
+.is-guest #roomBar{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 10px;background:var(--paper);border-bottom:1px solid var(--line)}#roomBar>b{flex:1;font-size:17px;line-height:1.15}
+.is-guest .page{padding-top:12px}.is-guest .page .card{display:grid;gap:12px}
+/* telefon: polecenie, tablica, słoiki i sterowanie na jednym ekranie */
+@media (max-width:820px),(max-height:500px){
+  .is-guest .lab{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px 8px 10px}
+  .is-guest :is(.stage,.goal){display:contents}.is-guest .lensc{display:none}.is-guest .lens-on .lensc,.is-guest .lab:has(#t-lens[aria-pressed=true]) .lensc{display:block;order:7}
+  .is-guest .goal>*{order:6;margin:0;background:var(--paper);border-radius:8px;padding:6px 10px}.is-guest .goal>.lead{order:0;font-size:14.500px;line-height:1.3}
+  .is-guest .board{order:1;width:100%;align-self:center}.is-guest .goal>.goals{order:2;gap:4px}.is-guest .goals li{font-size:13px}.is-guest .goal>.goals:empty{display:none}
+  .is-guest .goal>.budget{order:3;padding-top:22px}.is-guest .goal>.quiz{order:3}.is-guest .goal>.hints{order:6}.is-guest .hints .linkb{min-height:44px}
+  .is-guest .shelf{order:4;padding:2px 8px 6px}.is-guest .few .jars{display:flex;overflow-x:auto}.is-guest .few .jar{flex:1 0 72px;min-height:56px;padding:8px 2px 3px}.is-guest .few .glass{width:28px;height:26px}
+  .is-guest .ledge{order:5;width:100%;margin:0;padding:6px;gap:6px;justify-content:center}.is-guest .speed,.is-guest #step{display:none}.is-guest .lb{width:44px;height:44px}.is-guest .size{height:44px}.is-guest .lg{gap:5px}.is-guest .size{padding:0 6px}.is-guest .size input{width:52px}.is-guest .size output{display:none}.is-guest .size .ic{display:none}
+}
+/* telefon poziomo: tablica po lewej, reszta po prawej */
+@media (orientation:landscape) and (max-height:500px){
+  .is-guest .lab{display:grid;grid-template-columns:minmax(0,calc((100vh - 70px)*1.6)) minmax(0,1fr);align-content:start}
+  .is-guest .lab .board{grid-column:1;grid-row:1/span 9;order:0;align-self:start}.is-guest .lab>*,.is-guest .goal>*,.is-guest .ledge{grid-column:2}
+}
